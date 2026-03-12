@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Approval Predictor</title>
+    <!-- Tailwind CSS for Styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* Custom Dark Background */
+            color: #f8fafc;
+        }
+        
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #94a3b8;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+            background: #0f172a;
+        }
+
+        /* Number Input Spinners Removal */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -10px rgba(59, 130, 246, 0.8);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Alerts */
+        .alert {
+            animation: slideIn 0.5s ease-out forwards;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 py-12">
+
+    <!-- Header -->
+    <div class="max-w-4xl w-full text-center mb-10">
+        <h1 class="text-4xl md:text-5xl font-bold mb-4 tracking-tight">
+            Intelligent <span class="gradient-text">Loan Predictor</span>
+        </h1>
+        <p class="text-slate-400 text-lg max-w-2xl mx-auto">
+            Powered by K-Nearest Neighbors Machine Learning algorithm. Enter applicant details below for an instant approval decision.
+        </p>
+    </div>
+
+    <!-- Main Container -->
+    <div class="glass-panel max-w-4xl w-full rounded-2xl p-8 md:p-10 relative overflow-hidden">
+        
+        <!-- Decorative Background Glow -->
+        <div class="absolute -top-[20%] -right-[10%] w-96 h-96 bg-blue-600/20 rounded-full blur-[100px] pointer-events-none"></div>
+        <div class="absolute -bottom-[20%] -left-[10%] w-96 h-96 bg-indigo-600/20 rounded-full blur-[100px] pointer-events-none"></div>
+        
+        <!-- Prediction Result Alert -->
+        {% if prediction is not None %}
+            <div id="result-alert" class="alert mb-8 p-6 rounded-xl border flex items-start gap-4 {% if prediction == 0 %}bg-emerald-900/40 border-emerald-500/50 text-emerald-100{% else %}bg-rose-900/40 border-rose-500/50 text-rose-100{% endif %}">
+                <div class="{% if prediction == 0 %}text-emerald-400{% else %}text-rose-400{% endif %} mt-1">
+                    {% if prediction == 0 %}
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    {% else %}
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    {% endif %}
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold mb-1 {% if prediction == 0 %}text-emerald-300{% else %}text-rose-300{% endif %}">
+                        {% if prediction == 0 %}Loan Approved! 🎉{% else %}Loan Rejected 🚫{% endif %}
+                    </h3>
+                    <p class="text-sm opacity-90">
+                        {% if prediction == 0 %}
+                        Based on the applicant's profile, the Machine Learning model predicts the loan application meets the approval criteria.
+                        {% else %}
+                        Based on the applicant's profile, the Machine Learning model has flagged this application as high-risk and rejected it.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        {% endif %}
+        
+        {% if error %}
+            <div class="alert mb-8 p-4 rounded-lg bg-red-900/50 border border-red-500/50 text-red-200">
+                <p><strong>Error:</strong> {{ error }}</p>
+            </div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'predict' %}" class="relative z-10">
+            {% csrf_token %}
+            
+            <h2 class="text-xl font-semibold mb-6 flex items-center text-slate-200 border-b border-slate-700/50 pb-3">
+                <svg class="w-5 h-5 mr-3 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                Personal Details
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <div class="input-group">
+                    <label>Number of Dependents</label>
+                    <input type="number" name="no_of_dependents" required min="0" value="{{ request.POST.no_of_dependents|default:'0' }}">
+                </div>
+                <div class="input-group">
+                    <label>Education Level</label>
+                    <select name="education" required>
+                        <option value="Graduate" {% if request.POST.education == 'Graduate' %}selected{% endif %}>Graduate</option>
+                        <option value="Not Graduate" {% if request.POST.education == 'Not Graduate' %}selected{% endif %}>Not Graduate</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Self Employed?</label>
+                    <select name="self_employed" required>
+                        <option value="Yes" {% if request.POST.self_employed == 'Yes' %}selected{% endif %}>Yes</option>
+                        <option value="No" {% if request.POST.self_employed == 'No' or not request.POST.self_employed %}selected{% endif %}>No</option>
+                    </select>
+                </div>
+            </div>
+
+            <h2 class="text-xl font-semibold mb-6 flex items-center text-slate-200 border-b border-slate-700/50 pb-3">
+                <svg class="w-5 h-5 mr-3 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2zM10 8.5a.5.5 0 11-1 0 .5.5 0 011 0zm5 5a.5.5 0 11-1 0 .5.5 0 011 0z"></path></svg>
+                Loan Specifications
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="input-group">
+                    <label>Annual Income (₹)</label>
+                    <input type="number" name="income_annum" required min="0" step="1" value="{{ request.POST.income_annum|default:'1500000' }}">
+                </div>
+                <div class="input-group">
+                    <label>Loan Amount (₹)</label>
+                    <input type="number" name="loan_amount" required min="100" step="1" value="{{ request.POST.loan_amount|default:'5000000' }}">
+                </div>
+                <div class="input-group">
+                    <label>Loan Term (Months)</label>
+                    <input type="number" name="loan_term" required min="6" max="360" value="{{ request.POST.loan_term|default:'120' }}">
+                </div>
+                <div class="input-group">
+                    <label>CIBIL Score</label>
+                    <input type="number" name="cibil_score" required min="300" max="900" value="{{ request.POST.cibil_score|default:'750' }}">
+                </div>
+            </div>
+
+            <h2 class="text-xl font-semibold mb-6 flex items-center text-slate-200 border-b border-slate-700/50 pb-3">
+                <svg class="w-5 h-5 mr-3 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2zM10 8.5a.5.5 0 11-1 0 .5.5 0 011 0zm5 5a.5.5 0 11-1 0 .5.5 0 011 0z"></path></svg> <!-- Note: Reused icon for design simplicity, usually use a building/asset icon -->
+                Asset Valuations
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                <div class="input-group">
+                    <label>Residential Assets (₹)</label>
+                    <input type="number" name="residential_assets" required min="0" step="1" value="{{ request.POST.residential_assets|default:'2500000' }}">
+                </div>
+                <div class="input-group">
+                    <label>Commercial Assets (₹)</label>
+                    <input type="number" name="commercial_assets" required min="0" step="1" value="{{ request.POST.commercial_assets|default:'500000' }}">
+                </div>
+                <div class="input-group">
+                    <label>Luxury Assets (₹)</label>
+                    <input type="number" name="luxury_assets" required min="0" step="1" value="{{ request.POST.luxury_assets|default:'800000' }}">
+                </div>
+                <div class="input-group">
+                    <label>Bank Asset Value (₹)</label>
+                    <input type="number" name="bank_assets" required min="0" step="1" value="{{ request.POST.bank_assets|default:'1200000' }}">
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn w-full py-4 rounded-xl font-bold text-lg text-white shadow-lg flex justify-center items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                Predict Loan Status
+            </button>
+        </form>
+    </div>
+
+    <!-- Footer -->
+    <div class="mt-8 text-slate-500 text-sm flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+        Secure & Confidential
+        <span class="mx-2">|</span>
+        Built with Django & Scikit-learn
+    </div>
+
+    <script>
+        // Scroll to result if it exists
+        document.addEventListener("DOMContentLoaded", function() {
+            const alertBox = document.getElementById("result-alert");
+            if (alertBox) {
+                alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+    </script>
+</body>
+</html>
